@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Scheda Vino — Cena degli Auguri 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Merry Christmas';
+            src: url('immagini/Merry Christmas.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Merry Holiday';
+            src: url('immagini/Merry Holiday.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --rosso-natale: #9e0b16;
+            --rosso-scuro: #7a0710;
+            --verde-abete: #1f442c;
+            --oro-filetto: #d3b882;
+            --avorio: #faf6ec;
+            --testo-piatti: #1e2d24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--rosso-scuro);
+            background-image: url('immagini/sfondo-rosso.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: 'Lora', Georgia, serif;
+            color: var(--testo-piatti);
+        }
+
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(65, 5, 10, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            cursor: pointer;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        #start-overlay.nascosto {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .overlay-card {
+            background: rgba(250, 246, 236, 0.94);
+            border: 2px solid var(--oro-filetto);
+            border-radius: 18px;
+            padding: 28px 24px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        #btn-apri-menu {
+            background: transparent;
+            color: var(--rosso-natale);
+            border: none;
+            font-family: 'Merry Christmas', 'Merry Holiday', 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            font-weight: normal;
+            line-height: 1.15;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .pagina-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            padding: 28px 18px 0 18px;
+            overflow: hidden;
+        }
+
+        .bordura-sup {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            max-height: 95px;
+            pointer-events: none;
+            z-index: 30;
+            object-fit: cover;
+        }
+
+        .pendente-sx {
+            position: absolute;
+            top: 48px;
+            left: 0;
+            width: 36px;
+            height: auto;
+            pointer-events: none;
+            z-index: 22;
+        }
+
+        .pendente-dx {
+            position: absolute;
+            top: 28px;
+            right: 0;
+            height: calc(100% - 210px);
+            max-height: 60%;
+            width: auto;
+            object-fit: contain;
+            object-position: top right;
+            pointer-events: none;
+            z-index: 22;
+        }
+
+        .scheda-menu {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            min-height: 0;
+            background: var(--avorio);
+            border: 1.5px solid var(--oro-filetto);
+            border-bottom: none;
+            display: flex;
+            flex-direction: column;
+            padding: 12px 12px 0 12px;
+            overflow: hidden;
+        }
+
+        .cornice-interna {
+            flex: 1;
+            min-height: 0;
+            border: 1.2px solid var(--oro-filetto);
+            border-right: none;
+            display: flex;
+            flex-direction: column;
+            padding: 60px 12px 8px 12px;
+            overflow: hidden;
+        }
+
+        .biscottino {
+            position: absolute;
+            top: 76px;
+            left: -14px;
+            width: 64px;
+            height: auto;
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        .intestazione-fissa {
+            flex-shrink: 0;
+            text-align: center;
+            padding-bottom: 6px;
+        }
+
+        .titolo-vino {
+            font-family: 'Merry Christmas', 'Merry Holiday', 'Great Vibes', cursive;
+            font-size: clamp(1.6rem, 7vw, 2.3rem);
+            font-weight: normal;
+            color: var(--rosso-natale);
+            line-height: 1.1;
+        }
+
+        .area-dettagli {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            padding: 8px 10px 12px 10px;
+            text-align: justify;
+            hyphens: auto;
+            font-size: 0.96rem;
+            line-height: 1.5;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .area-dettagli::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        .area-dettagli p {
+            margin: 6px 0;
+        }
+
+        .area-dettagli strong {
+            color: var(--rosso-natale);
+        }
+
+        .barra-azioni {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 4px 2px 4px;
+        }
+
+        .btn-pillola {
+            display: inline-block;
+            background: transparent;
+            color: var(--rosso-natale);
+            text-decoration: none;
+            font-family: 'Lora', Georgia, serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            padding: 4px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--rosso-natale);
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .btn-pillola.in-pausa {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .footer-bottiglia {
+            position: relative;
+            flex-shrink: 0;
+            margin: 6px -12px 0 -12px;
+            height: clamp(120px, 21dvh, 175px);
+            background: var(--avorio);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 14px 10px 14px;
+            overflow: hidden;
+        }
+
+        .foto-bottiglia {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        @media (max-height: 700px) {
+            .pagina-wrapper {
+                padding: 20px 14px 0 14px;
+            }
+            .cornice-interna {
+                padding-top: 46px;
+            }
+            .biscottino {
+                width: 54px;
+                top: 62px;
+            }
+            .pendente-sx {
+                width: 30px;
+                top: 38px;
+            }
+            .pendente-dx {
+                top: 22px;
+                height: calc(100% - 175px);
+                max-height: 58%;
+            }
+            .footer-bottiglia {
+                height: clamp(105px, 19dvh, 145px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-overlay">
+        <div class="overlay-card">
+            <button id="btn-apri-menu" type="button"></button>
+        </div>
+    </div>
+
+    <img src="immagini/borduraSup.png" alt="" class="bordura-sup">
+
+    <div class="pagina-wrapper">
+        <img src="immagini/pendenteSX.png" alt="" class="pendente-sx">
+
+        <div class="scheda-menu">
+            <img src="immagini/biscottino.png" alt="Biscottino" class="biscottino">
+            <img src="immagini/pendenteDX.png" alt="" class="pendente-dx">
+
+            <div class="cornice-interna">
+                <header class="intestazione-fissa">
+                    <h1 class="titolo-vino" id="titolo-vino"></h1>
+                </header>
+
+                <!-- Qui appare la tua scheda formattata -->
+                <main class="area-dettagli" id="dettagli-vino" aria-label="Scheda del vino"></main>
+
+                <div class="barra-azioni">
+                    <a class="btn-pillola" id="link-ritorno" href="lista-vini.html">←</a>
+                    <button class="btn-pillola" id="btn-musica" type="button"></button>
+                </div>
+            </div>
+
+            <footer class="footer-bottiglia" id="box-bottiglia">
+                <img id="img-bottiglia" class="foto-bottiglia" alt="Bottiglia del vino">
+            </footer>
+        </div>
+    </div>
+
+    <audio id="audio-vino" loop preload="auto"></audio>
+
+    <script>
+        /* =============================================================
+           UNICA SEZIONE DA MODIFICARE PER OGNI VINO (vino1, vino2, ...)
+           ============================================================= */
+        CONFIG_VINO =  {
+            titoloSchedaBrowser: "Jacquesson — Champagne Cuvée 749 Extra Brut",
+            testoOverlay: "Champagne",
+            titoloVino: "Jacquesson — Champagne Cuvée 749 Extra Brut",
+            testoBottoneRitorno: "←",
+            urlRitorno: "lista-vini.html",
+            testoBottoneMusica: "musica",
+
+            /* Percorso bottiglia PNG trasparente e musica nella cartella vini/ */
+            fileImmagine: "vini/vino2.png",
+            fileMusica: "vini/musica2024-2.mp3",
+
+            ruotaInOrizzontaleSeVerticale: true,
+
+            /* TESTO COMPLETO NEL RIQUADRO SCORREVOLE */
+            schedaHTML: `
+                <p><strong>Champagne AOC Extra Brut · 12,5% vol · 0,75 l · dosaggio 2 g/l</strong></p>
+                <p><strong>Vitigni:</strong> Chardonnay, Pinot Meunier, Pinot Nero</p>
+                <p><strong>Metodo:</strong> classico in foudre sui lieviti, senza filtrazione né chiarifica</p>
+                <p><strong>Zona:</strong> Aÿ, Dizy, Hautvillers, Avize, Oiry (Francia)</p>
+                <p><strong>Storia e territorio.</strong> Fondata a Dizy nel 1798, la Maison Jacquesson divenne lo Champagne preferito di Napoleone, che nel 1810 le conferì una medaglia d'oro per la "Beauté et la Richesse de ses Caves". Oggi produce circa 250.000 bottiglie l'anno da 28 ettari, con una viticoltura rigorosa per singola parcella che esalta la mineralità del terroir; la Cuvée 749 è frutto della vendemmia 2021.</p>
+                <p><strong>Note gustative.</strong> Giallo paglierino luminoso con riflessi dorati e perlage fine e continuo. Al naso emergono agrumi maturi, frutta secca, fiori bianchi e un leggero tocco di pasticceria. In bocca è teso, secco e minerale, profondo, con struttura ampia e generosa e un finale lungo, sapido e pulito.</p>
+                <p><strong>Abbinamenti e servizio.</strong> Crudi di mare, crostacei, pollame arrosto e formaggi saporiti; servire a 6-8 °C.</p>
+            `
+        };
+
+        /* =============================================================
+           POPOLAMENTO AUTOMATICO
+           ============================================================= */
+        document.title = CONFIG_VINO.titoloSchedaBrowser;
+        document.getElementById("btn-apri-menu").textContent = CONFIG_VINO.testoOverlay;
+        document.getElementById("titolo-vino").textContent = CONFIG_VINO.titoloVino;
+        document.getElementById("dettagli-vino").innerHTML = CONFIG_VINO.schedaHTML;
+
+        const linkRitorno = document.getElementById("link-ritorno");
+        linkRitorno.textContent = CONFIG_VINO.testoBottoneRitorno;
+        linkRitorno.href = CONFIG_VINO.urlRitorno;
+
+        const btnMusica = document.getElementById("btn-musica");
+        btnMusica.textContent = CONFIG_VINO.testoBottoneMusica;
+
+        /* =============================================================
+           RESIZE E ROTAZIONE AUTOMATICA BOTTIGLIA IN ORIZZONTALE
+           ============================================================= */
+        const boxBottiglia = document.getElementById("box-bottiglia");
+        const imgBottiglia = document.getElementById("img-bottiglia");
+
+        function adattaBottiglia() {
+            const nw = imgBottiglia.naturalWidth;
+            const nh = imgBottiglia.naturalHeight;
+            if (!nw || !nh) return;
+
+            const boxW = boxBottiglia.clientWidth - 28;
+            const boxH = boxBottiglia.clientHeight - 16;
+
+            if (CONFIG_VINO.ruotaInOrizzontaleSeVerticale && nh > nw) {
+                const scala = Math.min(boxW / nh, boxH / nw);
+                imgBottiglia.style.width = Math.round(nw * scala) + "px";
+                imgBottiglia.style.height = Math.round(nh * scala) + "px";
+                imgBottiglia.style.maxWidth = "none";
+                imgBottiglia.style.maxHeight = "none";
+                imgBottiglia.style.transform = "rotate(-90deg)";
+            } else {
+                imgBottiglia.style.width = "auto";
+                imgBottiglia.style.height = "auto";
+                imgBottiglia.style.maxWidth = "100%";
+                imgBottiglia.style.maxHeight = "100%";
+                imgBottiglia.style.transform = "none";
+            }
+        }
+
+        imgBottiglia.addEventListener("load", adattaBottiglia);
+        window.addEventListener("resize", adattaBottiglia);
+        imgBottiglia.src = CONFIG_VINO.fileImmagine;
+
+        /* =============================================================
+           GESTIONE OVERLAY INIZIALE E TOGGLE MUSICA
+           ============================================================= */
+        const overlay = document.getElementById("start-overlay");
+        const audio = document.getElementById("audio-vino");
+        audio.src = CONFIG_VINO.fileMusica;
+
+        function aggiornaStatoMusica(attiva) {
+            if (attiva) {
+                btnMusica.classList.remove("in-pausa");
+            } else {
+                btnMusica.classList.add("in-pausa");
+            }
+        }
+
+        overlay.addEventListener("click", function() {
+            overlay.classList.add("nascosto");
+            audio.play().then(function() {
+                aggiornaStatoMusica(true);
+            }).catch(function() {
+                aggiornaStatoMusica(false);
+            });
+        });
+
+        btnMusica.addEventListener("click", function() {
+            if (audio.paused) {
+                audio.play().then(function() {
+                    aggiornaStatoMusica(true);
+                });
+            } else {
+                audio.pause();
+                aggiornaStatoMusica(false);
+            }
+        });
+    </script>
+</body>
+</html>
